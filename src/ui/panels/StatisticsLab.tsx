@@ -329,7 +329,7 @@ export const StatisticsLab = ({
                   <div>
                     <div className="font-semibold text-white">Spin {entry.spin}</div>
                     <div className="mt-1">
-                      {entry.symbols.map((symbol) => machineConfig.symbols[symbol].shortLabel).join(' • ')}
+                      {entry.symbols.map((symbol) => machineConfig.symbols[symbol].shortLabel).join(' | ')}
                     </div>
                   </div>
                   <div className="rounded-full border border-gold/20 bg-gold/10 px-3 py-1 text-gold">

@@ -3,6 +3,7 @@ import { machineConfig } from '../engine/config';
 import { createSessionSeed } from '../engine/rng';
 import {
   createEmptySessionStats,
+  mergeSpinIntoStats,
   spinOnce,
   updateSessionStats,
 } from '../engine/simulator';
@@ -41,6 +42,7 @@ interface AppState {
   setSoundEnabled(value: boolean): void;
   setMusicEnabled(value: boolean): void;
   setReducedMotionOverride(value: boolean): void;
+  setSessionSeed(value: number): void;
   toggleTurbo(): void;
   setActivePanel(panel: PanelKey): void;
   setSelectedSymbol(value: keyof typeof machineConfig.symbols): void;
@@ -52,34 +54,11 @@ interface AppState {
   setAutoplayActive(value: boolean): void;
 }
 
-const mergeLifetimeStats = (
-  previous: LifetimeStats,
-  nextSession: AppState['sessionStats'],
-): LifetimeStats => {
-  const totalSpins = previous.totalSpins + nextSession.totalSpins;
-  const totalWagered = previous.totalWagered + nextSession.totalWagered;
-  const totalReturned = previous.totalReturned + nextSession.totalReturned;
-
+const mergeLifetimeSpin = (previous: LifetimeStats, result: SpinResult): LifetimeStats => {
+  const merged = mergeSpinIntoStats(previous, result);
   return {
+    ...merged,
     sessionsStarted: previous.sessionsStarted,
-    totalSpins,
-    totalWagered,
-    totalReturned,
-    netResult: totalReturned - totalWagered,
-    sessionRtp: totalWagered === 0 ? 0 : totalReturned / totalWagered,
-    hitFrequency: nextSession.hitFrequency,
-    bonusTriggerFrequency: nextSession.bonusTriggerFrequency,
-    largestWin: Math.max(previous.largestWin, nextSession.largestWin),
-    currentStreak: nextSession.currentStreak,
-    currentDrought: nextSession.currentDrought,
-    longestDrought: Math.max(previous.longestDrought, nextSession.longestDrought),
-    averagePayoutPerSpin: totalSpins === 0 ? 0 : totalReturned / totalSpins,
-    nearMissCount: previous.nearMissCount + nextSession.nearMissCount,
-    longestLosingStreak: Math.max(
-      previous.longestLosingStreak,
-      nextSession.longestLosingStreak,
-    ),
-    bestRun: Math.max(previous.bestRun, nextSession.bestRun),
   };
 };
 
@@ -138,6 +117,15 @@ export const useAppStore = create<AppState>((set, get) => ({
     });
     set({ reducedMotionOverride: value });
   },
+  setSessionSeed(value) {
+    set({
+      autoplayActive: false,
+      sessionSeed: value,
+      sessionStats: createEmptySessionStats(),
+      spinHistory: [],
+      lastSpin: null,
+    });
+  },
   toggleTurbo() {
     set((state) => ({ turboMode: !state.turboMode }));
   },
@@ -164,7 +152,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       state.sessionStats,
     );
     const sessionStats = updateSessionStats(state.sessionStats, result);
-    const lifetimeStats = mergeLifetimeStats(state.lifetimeStats, sessionStats);
+    const lifetimeStats = mergeLifetimeSpin(state.lifetimeStats, result);
     storage.writeLifetimeStats(lifetimeStats);
     set({
       lastSpin: result,
@@ -178,6 +166,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
   runBatch(count) {
     let current = get();
+    let lifetimeStats = current.lifetimeStats;
+    const spinHistory = [...current.spinHistory];
     for (let index = 0; index < count; index += 1) {
       const seed = current.sessionSeed + current.sessionStats.totalSpins + 1;
       const result = spinOnce(
@@ -191,13 +181,17 @@ export const useAppStore = create<AppState>((set, get) => ({
         ...current,
         sessionSeed: seed,
         lastSpin: result,
-        spinHistory: [...current.spinHistory, result].slice(-120000),
+        spinHistory,
         sessionStats: updateSessionStats(current.sessionStats, result),
         selectedSymbolId: result.matchedSymbols[0] ?? current.selectedSymbolId,
       };
+      spinHistory.push(result);
+      if (spinHistory.length > 120000) {
+        spinHistory.splice(0, spinHistory.length - 120000);
+      }
+      lifetimeStats = mergeLifetimeSpin(lifetimeStats, result);
     }
 
-    const lifetimeStats = mergeLifetimeStats(get().lifetimeStats, current.sessionStats);
     storage.writeLifetimeStats(lifetimeStats);
     set({
       sessionSeed: current.sessionSeed,

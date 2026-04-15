@@ -38,6 +38,7 @@ gh repo create TheHonestReels --public --source=. --remote=origin --push
 
 - Symbol definitions, payout multipliers, appearance estimates, and RTP contribution labels live in `src/engine/config.ts`.
 - Reel strips also live in `src/engine/config.ts`.
+- Weighted visible symbol odds in the UI are computed from the reel strips, so changing strip composition automatically updates the transparency panel.
 - Educational anatomy and myth/reality content live in `src/content/anatomy.ts` and `src/content/mythReality.ts`.
 - Disclaimer copy lives in `src/content/disclaimer.ts`.
 
@@ -47,7 +48,9 @@ gh repo create TheHonestReels --public --source=. --remote=origin --push
 - `src/state` contains the Zustand app store and session orchestration.
 - `src/ui` contains cabinet components, panels, and modals.
 - `src/utils/storage.ts` persists preferences and lifetime statistics to `localStorage`.
+- Settings include a seeded-session input. Entering a positive whole-number seed resets the current session and replays a deterministic sequence from that seed.
+- Batch simulation supports up to 100,000 spins from the UI while keeping only the latest bounded spin history for charts.
 
 ## Future Extensions
 
-The v1 architecture is config-driven so additional machine profiles, preset import/export, sandbox tuning, and side-by-side comparisons can be added without replacing the engine.
+The v1 architecture is config-driven so additional machine profiles, preset import/export, sandbox tuning, editable payout profiles, and side-by-side comparisons can be added without replacing the engine.

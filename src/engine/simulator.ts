@@ -37,8 +37,10 @@ const evaluateLine = (
     symbol: visibleGrid[reel][row],
   }));
 
-  const baseSymbol = cells.find((cell) => cell.symbol !== WILD)?.symbol;
-  if (!baseSymbol || baseSymbol === SCATTER) {
+  const baseSymbol =
+    cells.find((cell) => cell.symbol !== WILD && cell.symbol !== SCATTER)?.symbol ??
+    (cells.every((cell) => cell.symbol === WILD) ? WILD : undefined);
+  if (!baseSymbol) {
     return null;
   }
 
@@ -250,3 +252,5 @@ export const updateSessionStats = (
     bestRun: Math.max(previous.bestRun, currentStreak),
   };
 };
+
+export const mergeSpinIntoStats = updateSessionStats;

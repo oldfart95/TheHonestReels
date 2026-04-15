@@ -90,10 +90,10 @@ const App = () => {
 
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top,rgba(21,77,61,0.5),rgba(8,19,19,1)_55%)] text-emerald-50">
-      <div className="pointer-events-none fixed inset-0 opacity-40">
-        <div className="absolute left-0 top-0 h-96 w-96 rounded-full bg-emerald-400/10 blur-3xl" />
-        <div className="absolute right-0 top-24 h-[28rem] w-[28rem] rounded-full bg-amber-200/10 blur-3xl" />
-        <div className="absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-cyan-300/10 blur-3xl" />
+      <div className="pointer-events-none fixed inset-0 opacity-45">
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(242,211,145,0.045)_1px,transparent_1px),linear-gradient(0deg,rgba(242,211,145,0.04)_1px,transparent_1px)] bg-[size:72px_72px]" />
+        <div className="absolute inset-x-0 top-0 h-56 bg-[linear-gradient(180deg,rgba(242,211,145,0.13),transparent)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(4,9,9,0.45)_72%)]" />
       </div>
       <LandingOverlay visible={state.landingVisible} onBegin={state.beginExperience} />
       <HelpModal open={state.modals.help} onClose={() => state.closeModal('help')} />
@@ -104,10 +104,12 @@ const App = () => {
         soundEnabled={state.soundEnabled}
         musicEnabled={state.musicEnabled}
         reducedMotionOverride={state.reducedMotionOverride}
+        sessionSeed={state.sessionSeed}
         onTruthModeChange={state.setTruthMode}
         onSoundChange={state.setSoundEnabled}
         onMusicChange={state.setMusicEnabled}
         onReducedMotionChange={state.setReducedMotionOverride}
+        onSessionSeedChange={state.setSessionSeed}
       />
       <PaytableModal
         open={state.modals.paytable}
@@ -313,7 +315,7 @@ const App = () => {
                       Reel presence:{' '}
                       {selectedSymbol.reelPresence
                         .map((present, index) => `R${index + 1}:${present ? 'Yes' : 'No'}`)
-                        .join(' • ')}
+                        .join(' | ')}
                     </div>
                   </div>
                 </div>

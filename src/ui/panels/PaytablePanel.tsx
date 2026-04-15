@@ -61,6 +61,31 @@ export const PaytablePanel = ({ onInspect }: PaytablePanelProps) => (
             {machineConfig.reels.map((reel) => reel.length).join(' / ')}
           </span>
         </div>
+        <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+          <div className="font-semibold text-white">Weighted visible symbol odds</div>
+          <div className="mt-3 grid gap-2">
+            {(Object.keys(machineConfig.symbols) as Array<keyof typeof machineConfig.symbols>).map(
+              (symbolId) => {
+                const stops = machineConfig.reels.reduce(
+                  (sum, reel) => sum + reel.filter((symbol) => symbol === symbolId).length,
+                  0,
+                );
+                const totalStops = machineConfig.reels.reduce(
+                  (sum, reel) => sum + reel.length,
+                  0,
+                );
+                return (
+                  <div key={symbolId} className="flex items-center justify-between gap-4">
+                    <span>{machineConfig.symbols[symbolId].shortLabel}</span>
+                    <span className="font-semibold text-gold">
+                      {formatPercent(stops / totalStops, 2)}
+                    </span>
+                  </div>
+                );
+              },
+            )}
+          </div>
+        </div>
       </div>
     </div>
   </div>

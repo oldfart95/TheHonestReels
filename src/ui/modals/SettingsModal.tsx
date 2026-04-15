@@ -7,10 +7,12 @@ interface SettingsModalProps {
   soundEnabled: boolean;
   musicEnabled: boolean;
   reducedMotionOverride: boolean;
+  sessionSeed: number;
   onTruthModeChange: (value: boolean) => void;
   onSoundChange: (value: boolean) => void;
   onMusicChange: (value: boolean) => void;
   onReducedMotionChange: (value: boolean) => void;
+  onSessionSeedChange: (value: number) => void;
 }
 
 const Toggle = ({
@@ -65,6 +67,25 @@ export const SettingsModal = (props: SettingsModalProps) => (
         checked={props.reducedMotionOverride}
         onChange={props.onReducedMotionChange}
       />
+      <label className="rounded-2xl border border-white/10 bg-white/5 p-4">
+        <div className="font-semibold text-white">Seeded Session</div>
+        <div className="mt-1 text-sm text-emerald-50/70">
+          Enter a whole-number seed to replay a deterministic sequence from a clean session.
+        </div>
+        <input
+          type="number"
+          min={1}
+          step={1}
+          defaultValue={props.sessionSeed}
+          onBlur={(event) => {
+            const nextSeed = Number.parseInt(event.target.value, 10);
+            if (Number.isFinite(nextSeed) && nextSeed > 0 && nextSeed !== props.sessionSeed) {
+              props.onSessionSeedChange(nextSeed);
+            }
+          }}
+          className="mt-3 w-full rounded-xl border-white/10 bg-black/30 text-emerald-50 focus:border-gold focus:ring-gold"
+        />
+      </label>
     </div>
   </ModalFrame>
 );

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { machineConfig } from './config';
 import { createSeededRng } from './rng';
 import { createEmptySessionStats, spinOnce, updateSessionStats } from './simulator';
+import type { MachineConfig } from './types';
 
 describe('seeded rng', () => {
   it('is deterministic for the same seed', () => {
@@ -26,5 +28,20 @@ describe('simulator', () => {
     expect(next.totalSpins).toBe(1);
     expect(next.totalWagered).toBe(2);
     expect(next.totalReturned).toBe(result.totalWin);
+  });
+
+  it('pays an all-wild line instead of treating it as no base symbol', () => {
+    const start = createEmptySessionStats();
+    const config: MachineConfig = {
+      ...machineConfig,
+      reels: Array.from({ length: 5 }, () => ['wild', 'wild', 'wild']),
+      paylines: [{ id: 1, name: 'Center', rows: [1, 1, 1, 1, 1] }],
+    };
+    const result = spinOnce(303, 1, 1, config, start);
+    expect(result.lineWins[0]).toMatchObject({
+      symbolId: 'wild',
+      count: 5,
+      payout: machineConfig.symbols.wild.payoutMultiplier[5],
+    });
   });
 });
